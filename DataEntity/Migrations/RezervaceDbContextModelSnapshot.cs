@@ -52,7 +52,10 @@ namespace DataEntity.Migrations
 
                     b.HasKey("MistnostiId");
 
-                    b.ToTable("Mistnosti");
+                    b.ToTable("Mistnosti", t =>
+                        {
+                            t.HasCheckConstraint("CK_Mistnosti_Kapacita", "[Kapacita] > 0");
+                        });
                 });
 
             modelBuilder.Entity("DataEntity.Data.Rezervace", b =>
@@ -64,10 +67,10 @@ namespace DataEntity.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RezervaceId"));
 
                     b.Property<DateTime>("CasDo")
-                        .HasColumnType("date");
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime>("CasOd")
-                        .HasColumnType("date");
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime>("Datum")
                         .HasColumnType("datetime2");
@@ -98,7 +101,16 @@ namespace DataEntity.Migrations
 
                     b.HasIndex("ZamestnanciId");
 
-                    b.ToTable("Rezervace");
+                    b.ToTable("Rezervace", t =>
+                        {
+                            t.HasTrigger("TR_Rezervace_Integrita");
+
+                            t.HasCheckConstraint("CK_Rezervace_Interval", "[CasDo] > [CasOd] AND (\n    DATEDIFF_BIG(SECOND, [CasOd], [CasDo]) < 28800 OR (\n        DATEDIFF_BIG(SECOND, [CasOd], [CasDo]) = 28800 AND\n        DATEPART(NANOSECOND, [CasDo]) <= DATEPART(NANOSECOND, [CasOd])\n    )\n)");
+
+                            t.HasCheckConstraint("CK_Rezervace_Ucel", "DATALENGTH(TRIM(\n    NCHAR(9) + NCHAR(10) + NCHAR(11) + NCHAR(12) + NCHAR(13) + NCHAR(32) +\n    NCHAR(133) + NCHAR(160) + NCHAR(5760) +\n    NCHAR(8192) + NCHAR(8193) + NCHAR(8194) + NCHAR(8195) + NCHAR(8196) +\n    NCHAR(8197) + NCHAR(8198) + NCHAR(8199) + NCHAR(8200) + NCHAR(8201) + NCHAR(8202) +\n    NCHAR(8232) + NCHAR(8233) + NCHAR(8239) + NCHAR(8287) + NCHAR(12288)\n    FROM [Ucel] COLLATE Latin1_General_100_BIN2\n)) > 0");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
             modelBuilder.Entity("DataEntity.Data.Zamestnanci", b =>
@@ -143,13 +155,13 @@ namespace DataEntity.Migrations
                     b.HasOne("DataEntity.Data.Mistnosti", "Mistnost")
                         .WithMany("Rezervace")
                         .HasForeignKey("MistnostiId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientNoAction)
                         .IsRequired();
 
                     b.HasOne("DataEntity.Data.Zamestnanci", "Zamestnanec")
                         .WithMany("Rezervace")
                         .HasForeignKey("ZamestnanciId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientNoAction)
                         .IsRequired();
 
                     b.Navigation("Mistnost");

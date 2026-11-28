@@ -28,10 +28,8 @@ namespace DataEntity.Data
         [Column(TypeName = "date")]
         public DateTime DatumVytvoreni { get; set; } = DateTime.Now;
 
-        [Column(TypeName = "date")]
         public DateTime CasOd { get; set; } = DateTime.Now;
 
-        [Column(TypeName = "date")]
         public DateTime CasDo { get; set; } = DateTime.Now.AddHours(1);
 
         [Required(ErrorMessage = "Účel rezervace je povinné pole")]

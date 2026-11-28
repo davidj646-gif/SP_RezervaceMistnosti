@@ -1,7 +1,5 @@
 ﻿using DataEntity.Data;
-using DataEntity.Data.Base;
 using Microsoft.EntityFrameworkCore;
-using System.ComponentModel.DataAnnotations;
 
 namespace DataEntity
 {
@@ -25,9 +23,57 @@ namespace DataEntity
         }
         
 
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<Mistnosti>()
+                .ToTable(table => table.HasCheckConstraint("CK_Mistnosti_Kapacita", "[Kapacita] > 0"));
+
+            modelBuilder.Entity<Rezervace>(rezervace =>
+            {
+                rezervace.Property(r => r.CasOd).HasColumnType("datetime2");
+                rezervace.Property(r => r.CasDo).HasColumnType("datetime2");
+
+                rezervace.HasOne(r => r.Mistnost)
+                    .WithMany(m => m.Rezervace)
+                    .HasForeignKey(r => r.MistnostiId)
+                    .OnDelete(DeleteBehavior.ClientNoAction);
+
+                rezervace.HasOne(r => r.Zamestnanec)
+                    .WithMany(z => z.Rezervace)
+                    .HasForeignKey(r => r.ZamestnanciId)
+                    .OnDelete(DeleteBehavior.ClientNoAction);
+
+                rezervace.ToTable(table =>
+                {
+                    table.HasTrigger("TR_Rezervace_Integrita");
+                    table.UseSqlOutputClause(false);
+                    table.HasCheckConstraint("CK_Rezervace_Interval", """
+                        [CasDo] > [CasOd] AND (
+                            DATEDIFF_BIG(SECOND, [CasOd], [CasDo]) < 28800 OR (
+                                DATEDIFF_BIG(SECOND, [CasOd], [CasDo]) = 28800 AND
+                                DATEPART(NANOSECOND, [CasDo]) <= DATEPART(NANOSECOND, [CasOd])
+                            )
+                        )
+                        """);
+                    table.HasCheckConstraint("CK_Rezervace_Ucel", """
+                        DATALENGTH(TRIM(
+                            NCHAR(9) + NCHAR(10) + NCHAR(11) + NCHAR(12) + NCHAR(13) + NCHAR(32) +
+                            NCHAR(133) + NCHAR(160) + NCHAR(5760) +
+                            NCHAR(8192) + NCHAR(8193) + NCHAR(8194) + NCHAR(8195) + NCHAR(8196) +
+                            NCHAR(8197) + NCHAR(8198) + NCHAR(8199) + NCHAR(8200) + NCHAR(8201) + NCHAR(8202) +
+                            NCHAR(8232) + NCHAR(8233) + NCHAR(8239) + NCHAR(8287) + NCHAR(12288)
+                            FROM [Ucel] COLLATE Latin1_General_100_BIN2
+                        )) > 0
+                        """);
+                });
+            });
+        }
+
         public void EnsureCreatedAndSeed()
         {
-            Database.EnsureCreated();
+            Database.Migrate();
             SeedIfEmpty();
         }
 
