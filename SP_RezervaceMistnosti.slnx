@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="DataEntity/DataEntity.csproj" />
+  <Project Path="SP_RezervaceMistnosti/SP_RezervaceMistnosti.csproj" />
+</Solution>
