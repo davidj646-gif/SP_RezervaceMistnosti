@@ -1,5 +1,127 @@
 <UserControl x:Class="SP_RezervaceMistnosti.View.RezervaceEditView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid />
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{StaticResource WindowBrush}" Foreground="{StaticResource TextBrush}">
+    <Grid Margin="22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      Focusable="False">
+            <StackPanel>
+                <TextBlock x:Name="Titulek" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,15" />
+
+                <Border Style="{StaticResource Surface}" Padding="16" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Termín a kapacita" Style="{StaticResource SectionTitle}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="140" />
+                                <ColumnDefinition Width="130" />
+                                <ColumnDefinition Width="*" MinWidth="18" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="88" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Label Content="Datum a čas od" Target="{Binding ElementName=ZacatekDatum}"
+                                   Style="{StaticResource FieldLabel}" />
+                            <DatePicker x:Name="ZacatekDatum" Grid.Column="1" Margin="0,0,8,8"
+                                        SelectedDate="{Binding DatumOd, Mode=TwoWay}"
+                                        DateValidationError="NeplatneDatum"
+                                        AutomationProperties.Name="Datum zahájení" />
+                            <TextBox Grid.Column="2" Margin="0,0,0,8"
+                                     Text="{Binding CasOd, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="Čas zahájení" />
+
+                            <Label Grid.Column="4" Content="Min. kapacita osob" Target="{Binding ElementName=Kapacita}"
+                                   Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="Kapacita" Grid.Column="5" Margin="0,0,0,8" MaxLength="10"
+                                     Text="{Binding MinimalniKapacita, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <Label Grid.Row="1" Content="Datum a čas do" Target="{Binding ElementName=KonecDatum}"
+                                   Style="{StaticResource FieldLabel}" />
+                            <DatePicker x:Name="KonecDatum" Grid.Row="1" Grid.Column="1" Margin="0,0,8,0"
+                                        SelectedDate="{Binding DatumDo, Mode=TwoWay}"
+                                        DateValidationError="NeplatneDatum"
+                                        AutomationProperties.Name="Datum ukončení" />
+                            <TextBox Grid.Row="1" Grid.Column="2"
+                                     Text="{Binding CasDo, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="Čas ukončení" />
+
+                            <Button Grid.Row="1" Grid.Column="3" Grid.ColumnSpan="3" HorizontalAlignment="Right"
+                                    Content="_Vyhledat dostupné místnosti" Click="Vyhledat_Click" />
+                        </Grid>
+                        <TextBlock Text="{Binding StavHledani}" MinHeight="19" Margin="0,8,0,0"
+                                   Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"
+                                   AutomationProperties.LiveSetting="Polite" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Surface}" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="Detail rezervace" Style="{StaticResource SectionTitle}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Label Content="Dostupná místnost" Target="{Binding ElementName=Mistnost}"
+                                   Style="{StaticResource FieldLabel}" />
+                            <ComboBox x:Name="Mistnost" Grid.Column="1" Margin="0,0,0,8"
+                                      ItemsSource="{Binding DostupneMistnosti}" SelectedItem="{Binding VybranaMistnost}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock>
+                                            <Run Text="{Binding NazevMistnosti, Mode=OneWay}" /><Run Text=" (kapacita: " /><Run Text="{Binding Kapacita, Mode=OneWay}" /><Run Text=")" />
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <Label Grid.Row="1" Content="Zaměstnanec" Target="{Binding ElementName=Zamestnanec}"
+                                   Style="{StaticResource FieldLabel}" />
+                            <ComboBox x:Name="Zamestnanec" Grid.Row="1" Grid.Column="1" Margin="0,0,0,8"
+                                      ItemsSource="{Binding Zamestnanci}" SelectedItem="{Binding VybranyZamestnanec}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock>
+                                            <Run Text="{Binding CeleJmeno, Mode=OneWay}" /><Run Text=" (" /><Run Text="{Binding Email, Mode=OneWay}" /><Run Text=")" />
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <Label Grid.Row="2" Content="Účel rezervace *" Target="{Binding ElementName=Ucel}"
+                                   Style="{StaticResource FieldLabel}" VerticalAlignment="Top" Margin="0,8,0,0" />
+                            <TextBox x:Name="Ucel" Grid.Row="2" Grid.Column="1" MinHeight="63" MaxLength="500"
+                                     Text="{Binding Ucel, UpdateSourceTrigger=PropertyChanged}"
+                                     AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"
+                                     VerticalScrollBarVisibility="Auto" />
+                        </Grid>
+                        <TextBlock x:Name="ChybaFormulare" Foreground="{StaticResource DangerBrush}"
+                                   Margin="0,8,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button Content="_Uložit rezervaci" Style="{StaticResource PrimaryButton}" Click="Ulozit_Click"
+                    Margin="0,0,8,0" IsDefault="True" />
+            <Button Content="Z_avřít" IsCancel="True" />
+        </StackPanel>
+    </Grid>
 </UserControl>
