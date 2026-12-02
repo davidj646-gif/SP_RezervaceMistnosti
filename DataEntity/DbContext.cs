@@ -19,7 +19,7 @@ namespace DataEntity
                         "Integrated Security=true;" +
                         "TrustServerCertificate=true")
                     .UseLazyLoadingProxies();
-            }   
+            }
         }
 
 
@@ -106,6 +106,19 @@ namespace DataEntity
                     new Zamestnanci { Jmeno = "Filip", Prijmeni = "Král",     Email = "filip.kral@example.com" }
                 };
                 Zamestnanci.AddRange(initial);
+                SaveChanges();
+            }
+            if (!Mistnosti.Any())
+            {
+                var datum = DateTime.Now;
+
+                Mistnosti.AddRange(
+                    new Mistnosti { NazevMistnosti = "Zasedačka A", Kapacita = 12, Datum = datum },
+                    new Mistnosti { NazevMistnosti = "Zasedačka B", Kapacita = 6, Datum = datum },
+                    new Mistnosti { NazevMistnosti = "Zasedačka C", Kapacita = 8, Datum = datum },
+                    new Mistnosti { NazevMistnosti = "Velká aula", Kapacita = 30, Datum = datum }
+                );
+
                 SaveChanges();
             }
         }
