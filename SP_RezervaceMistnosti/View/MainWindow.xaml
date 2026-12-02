@@ -32,7 +32,7 @@
             </Grid.RowDefinitions>
 
             <Grid Margin="0,0,0,14">
-                <Button HorizontalAlignment="Left" Content="_Obnovit" Click="Obnovit_Click" />
+                <Button HorizontalAlignment="Left" Content="_Aktualizovat" Click="Obnovit_Click" />
                 <Button HorizontalAlignment="Center" Content="_Zaměstnanci" Click="Zamestnanci_Click" />
                 <Button HorizontalAlignment="Right" Content="_Místnosti" Click="Mistnosti_Click" />
             </Grid>
